@@ -112,6 +112,10 @@ const SUPABASE_URL = 'https://aqvifltbhuxkonlrryop.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_V8uDn02Zmgau3Sxxg52VzA_NUnDKMcj';
 
 const schemas = {
+  site_settings: [
+    ['key','Setting key','text',true], ['label','Admin label','text',true],
+    ['value','Text shown on website','textarea'], ['sort_order','Display order','number']
+  ],
   profiles: [
     ['name','Name','text',true], ['designation','Designation','text',true], ['bio','Bio','textarea'],
     ['email','Email','email'], ['phone','Phone','text'], ['facebook','Facebook URL','url']
@@ -148,6 +152,13 @@ const schemas = {
     ['end_time','End time','time',true], ['slot_minutes','Minutes per appointment','number',true],
     ['active','Active','select',true,['true','false']]
   ],
+  appointment_fields: [
+    ['label','Field label','text',true],
+    ['field_type','Field type','select',true,['text','tel','email','number','textarea','select']],
+    ['placeholder','Placeholder / hint','text'], ['options','Options (comma separated)','text'],
+    ['required','Required','select',true,['true','false']], ['active','Active','select',true,['true','false']],
+    ['sort_order','Display order','number']
+  ],
   appointments: [
     ['patient_name','Patient name','text',true], ['phone','Phone','text',true],
     ['appointment_date','Appointment date','date'], ['appointment_time','Appointment time','time'],
@@ -159,6 +170,7 @@ let session = JSON.parse(localStorage.getItem('site_admin_session') || 'null');
 let currentTable = 'profiles';
 let records = [];
 let editingId = null;
+let appointmentFieldLabels = {};
 
 const $ = id => document.getElementById(id);
 
@@ -240,9 +252,12 @@ async function openDashboard() {
   await loadRecords('profiles');
 }
 
-function tableLabel(table) { return table === 'appointment_availability' ? 'Availability' : table[0].toUpperCase()+table.slice(1); }
+function tableLabel(table) {
+  const labels={site_settings:'Site text',appointment_availability:'Availability',appointment_fields:'Appointment fields'};
+  return labels[table] || table[0].toUpperCase()+table.slice(1);
+}
 function buildNavigation() {
-  const icons = {profiles:'👤',education:'🎓',experience:'💼',expertise:'🦷',publications:'📚',certifications:'🏆',articles:'📝',gallery:'🖼️',appointment_availability:'🗓️',appointments:'📅'};
+  const icons = {site_settings:'⚙️',profiles:'👤',education:'🎓',experience:'💼',expertise:'🦷',publications:'📚',certifications:'🏆',articles:'📝',gallery:'🖼️',appointment_availability:'🗓️',appointment_fields:'☑️',appointments:'📅'};
   $('navigation').innerHTML = Object.keys(schemas).map(table => `<button data-table="${table}">${icons[table]} ${tableLabel(table)}</button>`).join('');
   $('navigation').querySelectorAll('button').forEach(btn => btn.onclick = () => loadRecords(btn.dataset.table));
 }
@@ -256,6 +271,10 @@ async function loadRecords(table=currentTable) {
   try {
     const orderColumn = schemas[table].some(x=>x[0]==='sort_order') ? '&order=sort_order.asc,id.asc' : '&order=id.asc';
     records = await api(`/rest/v1/${table}?select=*${orderColumn}`) || [];
+    if (table === 'appointments') {
+      const fields = await api('/rest/v1/appointment_fields?select=id,label') || [];
+      appointmentFieldLabels = Object.fromEntries(fields.map(f => [String(f.id), f.label]));
+    }
     renderRecords();
   } catch (error) { $('records').innerHTML = `<div class="message error">${safe(error.message)}</div>`; }
 }
@@ -264,10 +283,12 @@ function renderRecords() {
   $('addButton').textContent = currentTable === 'profiles' && records.length ? 'Edit profile' : '+ Add';
   if (!records.length) { $('records').innerHTML='<div class="card empty">No information has been added yet.</div>'; return; }
   $('records').innerHTML = records.map(row => {
-    const title = row.name || row.degree || row.position || row.title || row.patient_name || row.available_date || 'Record';
-    const meta = [row.designation,row.institution,row.organization,row.journal,row.year,row.start_year && `${row.start_year}–${row.end_year||'Present'}`,row.available_date && `${row.start_time || ''}–${row.end_time || ''}`,row.slot_minutes && `${row.slot_minutes} min`,row.appointment_date,row.appointment_time,row.status].filter(Boolean).join(' • ');
-    const description = row.bio || row.description || row.content || row.reason || '';
-    return `<article class="card"><div class="record-head"><div><div class="record-title">${safe(title)}</div><div class="record-meta">${safe(meta)}</div>${description?`<div class="record-desc">${safe(description)}</div>`:''}</div><div class="actions"><button class="btn btn-secondary" data-edit="${row.id}">Edit</button><button class="btn btn-danger" data-delete="${row.id}">Delete</button></div></div></article>`;
+    const title = row.name || row.degree || row.position || row.title || row.patient_name || row.label || row.available_date || row.key || 'Record';
+    const meta = [row.designation,row.institution,row.organization,row.journal,row.year,row.field_type,row.required===true?'Required':null,row.start_year && `${row.start_year}–${row.end_year||'Present'}`,row.available_date && `${row.start_time || ''}–${row.end_time || ''}`,row.slot_minutes && `${row.slot_minutes} min`,row.appointment_date,row.appointment_time,row.status].filter(Boolean).join(' • ');
+    const description = row.bio || row.description || row.content || row.reason || row.value || '';
+    const extra = row.extra_data && typeof row.extra_data === 'object'
+      ? Object.entries(row.extra_data).map(([key,value]) => `<div><strong>${safe(appointmentFieldLabels[key] || key)}:</strong> ${safe(value)}</div>`).join('') : '';
+    return `<article class="card"><div class="record-head"><div><div class="record-title">${safe(title)}</div><div class="record-meta">${safe(meta)}</div>${description?`<div class="record-desc">${safe(description)}</div>`:''}${extra?`<div class="record-desc">${extra}</div>`:''}</div><div class="actions"><button class="btn btn-secondary" data-edit="${row.id}">Edit</button><button class="btn btn-danger" data-delete="${row.id}">Delete</button></div></div></article>`;
   }).join('');
   $('records').querySelectorAll('[data-edit]').forEach(b => b.onclick=()=>openEditor(records.find(r=>String(r.id)===b.dataset.edit)));
   $('records').querySelectorAll('[data-delete]').forEach(b => b.onclick=()=>deleteRecord(b.dataset.delete));
@@ -298,7 +319,7 @@ async function saveRecord(event) {
   schemas[currentTable].forEach(([name,,type]) => {
     let value=form.get(name);
     if (type==='number') value=value===''?0:Number(value);
-    else if (name==='active') value=value==='true';
+    else if (name==='active' || name==='required') value=value==='true';
     else if (value==='') value=null;
     data[name]=value;
   });
@@ -338,5 +359,5 @@ $('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))clo
   try { await openDashboard(); } catch { logout(); }
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a2e78e38ca6da488',t:'MTc4NzI5MzQ3NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a2e818e07c1c41fc',t:'MTc4NzI5OTE1Mw=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
