@@ -143,6 +143,11 @@ const schemas = {
     ['title','Title','text',true], ['image_url','Image URL','url',true], ['description','Description','textarea'],
     ['sort_order','Display order','number']
   ],
+  appointment_availability: [
+    ['available_date','Available date','date',true], ['start_time','Start time','time',true],
+    ['end_time','End time','time',true], ['slot_minutes','Minutes per appointment','number',true],
+    ['active','Active','select',true,['true','false']]
+  ],
   appointments: [
     ['patient_name','Patient name','text',true], ['phone','Phone','text',true],
     ['appointment_date','Appointment date','date'], ['appointment_time','Appointment time','time'],
@@ -235,15 +240,16 @@ async function openDashboard() {
   await loadRecords('profiles');
 }
 
+function tableLabel(table) { return table === 'appointment_availability' ? 'Availability' : table[0].toUpperCase()+table.slice(1); }
 function buildNavigation() {
-  const icons = {profiles:'👤',education:'🎓',experience:'💼',expertise:'🦷',publications:'📚',certifications:'🏆',articles:'📝',gallery:'🖼️',appointments:'📅'};
-  $('navigation').innerHTML = Object.keys(schemas).map(table => `<button data-table="${table}">${icons[table]} ${table[0].toUpperCase()+table.slice(1)}</button>`).join('');
+  const icons = {profiles:'👤',education:'🎓',experience:'💼',expertise:'🦷',publications:'📚',certifications:'🏆',articles:'📝',gallery:'🖼️',appointment_availability:'🗓️',appointments:'📅'};
+  $('navigation').innerHTML = Object.keys(schemas).map(table => `<button data-table="${table}">${icons[table]} ${tableLabel(table)}</button>`).join('');
   $('navigation').querySelectorAll('button').forEach(btn => btn.onclick = () => loadRecords(btn.dataset.table));
 }
 
 async function loadRecords(table=currentTable) {
   currentTable = table;
-  $('sectionTitle').textContent = table;
+  $('sectionTitle').textContent = tableLabel(table);
   $('addButton').textContent = table === 'profiles' && records.length ? 'Edit profile' : '+ Add';
   $('records').innerHTML = '<p class="loading">Loading…</p>';
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active',b.dataset.table===table));
@@ -258,8 +264,8 @@ function renderRecords() {
   $('addButton').textContent = currentTable === 'profiles' && records.length ? 'Edit profile' : '+ Add';
   if (!records.length) { $('records').innerHTML='<div class="card empty">No information has been added yet.</div>'; return; }
   $('records').innerHTML = records.map(row => {
-    const title = row.name || row.degree || row.position || row.title || row.patient_name || 'Record';
-    const meta = [row.designation,row.institution,row.organization,row.journal,row.year,row.start_year && `${row.start_year}–${row.end_year||'Present'}`,row.appointment_date,row.appointment_time,row.status].filter(Boolean).join(' • ');
+    const title = row.name || row.degree || row.position || row.title || row.patient_name || row.available_date || 'Record';
+    const meta = [row.designation,row.institution,row.organization,row.journal,row.year,row.start_year && `${row.start_year}–${row.end_year||'Present'}`,row.available_date && `${row.start_time || ''}–${row.end_time || ''}`,row.slot_minutes && `${row.slot_minutes} min`,row.appointment_date,row.appointment_time,row.status].filter(Boolean).join(' • ');
     const description = row.bio || row.description || row.content || row.reason || '';
     return `<article class="card"><div class="record-head"><div><div class="record-title">${safe(title)}</div><div class="record-meta">${safe(meta)}</div>${description?`<div class="record-desc">${safe(description)}</div>`:''}</div><div class="actions"><button class="btn btn-secondary" data-edit="${row.id}">Edit</button><button class="btn btn-danger" data-delete="${row.id}">Delete</button></div></div></article>`;
   }).join('');
@@ -292,6 +298,7 @@ async function saveRecord(event) {
   schemas[currentTable].forEach(([name,,type]) => {
     let value=form.get(name);
     if (type==='number') value=value===''?0:Number(value);
+    else if (name==='active') value=value==='true';
     else if (value==='') value=null;
     data[name]=value;
   });
@@ -331,5 +338,5 @@ $('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))clo
   try { await openDashboard(); } catch { logout(); }
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a2e78e38ca6da488',t:'MTc4NzI5MzQ3NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
