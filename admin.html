@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin</title>
+<style>
+:root{--ink:#172b43;--muted:#62748a;--blue:#3978b8;--line:#e3eaf2;--bg:#f5f8fc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Noto Sans Bengali","Segoe UI",Arial,sans-serif}
+.w{width:min(100% - 28px,820px);margin:0 auto;padding:20px 0 90px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+input,textarea{width:100%;padding:9px 10px;border:1px solid #cfdceb;border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.g{grid-template-columns:1fr}}
+button{border:0;border-radius:6px;padding:9px 14px;font:inherit;font-weight:650;background:var(--blue);color:#fff;cursor:pointer}
+button.s{background:#eaf2fb;color:#245f98}button.d{background:#fdeaea;color:#b3261e}
+.item{border:1px solid var(--line);border-radius:6px;padding:12px;margin:10px 0;background:#fbfdff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.thumb{width:100%;max-height:220px;object-fit:cover;border-radius:6px;margin-bottom:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px}
+.bar .in{width:min(100% - 28px,820px);margin:auto;display:flex;gap:12px;align-items:center}
+#st{font-size:13px;color:var(--muted);flex:1}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Site admin</h1>
+<small>Edit titles, chambers and case photos. "Save to website" publishes them to GitHub.</small>
+
+<div class="card">
+<h2>GitHub connection</h2>
+<div class="g">
+<div><label>Username</label><input id="o" value="rabiul191"></div>
+<div><label>Repository</label><input id="r" value="rabiul191.github.io"></div>
+<div><label>Branch</label><input id="b" value="main"></div>
+<div><label>Access token</label><input id="t" type="password" placeholder="github_pat_..."></div>
+</div>
+<div class="row" style="margin-top:10px"><button id="load">Connect &amp; load</button></div>
+<small>Create a fine-grained token at GitHub → Settings → Developer settings, limited to this repository with Contents: Read and write. It stays in this browser only.</small>
+</div>
+
+<div id="app" hidden>
+<div class="card"><h2>Titles under your name</h2><div id="titles"></div><button class="s" data-a="addTitle">+ Add title</button></div>
+<div class="card"><h2>Chambers</h2><div id="chambers"></div><button class="s" data-a="addChamber">+ Add chamber</button></div>
+<div class="card"><h2>Contact (optional)</h2><div class="g"><div><label>Phone</label><input data-p="contact.phone" id="cp"></div><div><label>Email</label><input data-p="contact.email" id="ce"></div></div></div>
+<div class="card"><h2>Case photos</h2><div id="cases"></div>
+<label>Add photos</label><input id="files" type="file" accept="image/*" multiple></div>
+</div>
+</div>
+<div class="bar"><div class="in"><span id="st">Not connected.</span><button id="save" disabled>Save to website</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={titles:[],chambers:[],cases:[],contact:{}},sha=null,pend={};
+const st=m=>$('#st').textContent=m;
+const sv=JSON.parse(localStorage.getItem('adm')||'{}');
+['o','r','b','t'].forEach(k=>{if(sv[k])$('#'+k).value=sv[k]});
+
+async function gh(path,opt={}){
+  const u=`https://api.github.com/repos/${$('#o').value}/${$('#r').value}/contents/${path}`;
+  const res=await fetch(u+(opt.method?'':'?ref='+$('#b').value+'&t='+Date.now()),{...opt,headers:{Authorization:'Bearer '+$('#t').value,Accept:'application/vnd.github+json'}});
+  if(!res.ok&&res.status!==404)throw new Error(res.status+' '+((await res.json().catch(()=>({}))).message||''));
+  return res;
+}
+$('#load').onclick=async()=>{
+  try{
+    st('Loading…');
+    localStorage.setItem('adm',JSON.stringify({o:$('#o').value,r:$('#r').value,b:$('#b').value,t:$('#t').value}));
+    const res=await gh('data.json');
+    if(res.status===404){sha=null}
+    else{const j=await res.json();sha=j.sha;S=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
+    S.titles??=[];S.chambers??=[];S.cases??=[];S.contact??={};
+    $('#app').hidden=false;$('#save').disabled=false;$('#cp').value=S.contact.phone||'';$('#ce').value=S.contact.email||'';render();st('Loaded. Edit, then save.');
+  }catch(e){st('Could not load: '+e.message+'. Check the username, repository and token.')}
+};
+
+function f(p,label,v,ml){
+  return `<div class="g">`+['en','bn'].map(k=>{
+    const lb=`<label>${label} (${k==='en'?'English':'বাংলা'})</label>`;
+    return `<div>${lb}`+(ml?`<textarea data-p="${p}.${k}">${esc(v?.[k])}</textarea>`:`<input data-p="${p}.${k}" value="${esc(v?.[k])}">`)+`</div>`}).join('')+`</div>`;
+}
+function render(){
+  $('#titles').innerHTML=S.titles.map((t,i)=>`<div class="item">${f(`titles.${i}`,'Title',t)}<div class="row" style="margin-top:8px"><button class="d" data-a="del" data-l="titles" data-i="${i}">Remove</button></div></div>`).join('')||'<small>No titles yet.</small>';
+  $('#chambers').innerHTML=S.chambers.map((c,i)=>`<div class="item">${f(`chambers.${i}.name`,'Chamber name',c.name)}${f(`chambers.${i}.address`,'Address',c.address,1)}${f(`chambers.${i}.time`,'Days &amp; time',c.time,1)}<label>Phone (optional)</label><input data-p="chambers.${i}.phone" value="${esc(c.phone)}"><div class="row" style="margin-top:8px"><button class="d" data-a="del" data-l="chambers" data-i="${i}">Remove</button></div></div>`).join('')||'<small>No chambers yet.</small>';
+  $('#cases').innerHTML=S.cases.map((c,i)=>`<div class="item"><img class="thumb" src="${pend[c.img]||esc(c.img)}">${f(`cases.${i}.title`,'Title',c.title)}${f(`cases.${i}.desc`,'Description',c.desc,1)}<div class="row" style="margin-top:8px"><button class="s" data-a="up" data-i="${i}">↑ Move up</button><button class="d" data-a="del" data-l="cases" data-i="${i}">Remove</button></div></div>`).join('')||'<small>No photos yet.</small>';
+}
+document.addEventListener('input',e=>{
+  const p=e.target.dataset.p;if(!p)return;
+  const k=p.split('.');let o=S;
+  for(let i=0;i<k.length-1;i++){o=o[k[i]]??={}}
+  o[k[k.length-1]]=e.target.value;
+});
+document.addEventListener('click',e=>{
+  const a=e.target.dataset.a;if(!a)return;const i=+e.target.dataset.i;
+  if(a==='addTitle')S.titles.push({en:'',bn:''});
+  if(a==='addChamber')S.chambers.push({name:{},address:{},time:{}});
+  if(a==='del'){const l=e.target.dataset.l;if(l==='cases')delete pend[S.cases[i].img];S[l].splice(i,1)}
+  if(a==='up'&&i>0)[S.cases[i-1],S.cases[i]]=[S.cases[i],S.cases[i-1]];
+  render();
+});
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const im=new Image();im.onload=()=>{
+      const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82));
+    };im.onerror=rej;im.src=URL.createObjectURL(file);
+  });
+}
+$('#files').onchange=async e=>{
+  let n=0;
+  for(const file of e.target.files){
+    const d=await shrink(file),p=`images/case-${Date.now()}-${n++}.jpg`;
+    pend[p]=d;S.cases.push({img:p,title:{en:'',bn:''},desc:{en:'',bn:''}});
+  }
+  e.target.value='';render();
+};
+$('#save').onclick=async()=>{
+  try{
+    $('#save').disabled=true;
+    const used=new Set(S.cases.map(c=>c.img));
+    for(const p of Object.keys(pend)){
+      if(!used.has(p))continue;
+      st('Uploading '+p+'…');
+      await gh(p,{method:'PUT',body:JSON.stringify({message:'Add photo',content:pend[p].split(',')[1],branch:$('#b').value})});
+    }
+    pend={};
+    S.titles=S.titles.filter(t=>t.en||t.bn);
+    st('Saving data…');
+    const body={message:'Update site content',content:btoa(unescape(encodeURIComponent(JSON.stringify(S,null,2)))),branch:$('#b').value};
+    if(sha)body.sha=sha;
+    const res=await gh('data.json',{method:'PUT',body:JSON.stringify(body)});
+    sha=(await res.json()).content.sha;
+    render();st('Saved. The live site updates in a minute or two.');
+  }catch(e){st('Save failed: '+e.message)}
+  $('#save').disabled=false;
+};
+</script>
+</body>
+</html>
