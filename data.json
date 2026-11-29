@@ -13,7 +13,23 @@
       "bn": "প্রভাষক"
     }
   ],
-  "chambers": [],
+  "chambers": [
+    {
+      "name": {
+        "en": "Comfort Dental Care ",
+        "bn": "কমফোর্ট ডেন্টাল কেয়ার"
+      },
+      "address": {
+        "en": "Damkurahat College Market (1st floor), Damkurahat, Paba, Rajshahi.",
+        "bn": "দামকুড়াহাট কলেজ মার্কেট (২য় তলা), দামকুড়াহাট, পবা, রাজশাহী। "
+      },
+      "time": {
+        "en": "Every Monday at 4pm to 8pm",
+        "bn": "প্রতি সোমবার বিকেল ৪টা থেকে সন্ধ্যা ৮টা"
+      },
+      "phone": "01340-045701"
+    }
+  ],
   "cases": [],
   "contact": {}
 }
