@@ -1,16 +1,16 @@
 {
   "titles": [
     {
-      "en": "Dental Surgeon",
-      "bn": "ডেন্টাল সার্জন"
+      "en": "Lecturer",
+      "bn": "প্রভাষক"
     },
     {
       "en": "General Practitioner",
       "bn": "জেনারেল প্র্যাকটিশনার"
     },
     {
-      "en": "Lecturer",
-      "bn": "প্রভাষক"
+      "en": "Dental Surgeon",
+      "bn": "ডেন্টাল সার্জন"
     }
   ],
   "chambers": [
@@ -31,5 +31,16 @@
     }
   ],
   "cases": [],
-  "contact": {}
+  "contact": {
+    "email": "rabiul191@gmail.com"
+  },
+  "degrees": [],
+  "experience": [],
+  "clinical": [],
+  "social": {
+    "fbpage": "https://www.facebook.com/profile.php?id=100065127517740",
+    "facebook": "https://www.facebook.com/rabiul191"
+  },
+  "position": {},
+  "about": {}
 }
