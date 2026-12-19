@@ -53,7 +53,7 @@ small{color:var(--muted)}
 <div class="card"><h2>Social links (empty ones are hidden)</h2><div id="soc"></div></div>
 <div class="card"><h2>Titles under your name</h2><div id="titles"></div><button class="s" data-a="addTitle">+ Add title</button></div>
 <div class="card"><h2>Chambers</h2><div id="chambers"></div><button class="s" data-a="addChamber">+ Add chamber</button></div>
-<div class="card"><h2>Contact (optional)</h2><div class="g"><div><label>Phone</label><input data-p="contact.phone" id="cp"></div><div><label>Email</label><input data-p="contact.email" id="ce"></div></div></div>
+<div class="card"><h2>Contact (optional)</h2><div class="g"><div><label>Phone</label><input data-p="contact.phone" id="cp"></div><div><label>WhatsApp number (with country code if possible)</label><input data-p="contact.whatsapp" id="cw"></div><div><label>Email</label><input data-p="contact.email" id="ce"></div></div></div>
 <div class="card"><h2>Case photos</h2><div id="cases"></div>
 <label>Add photos</label><input id="files" type="file" accept="image/*" multiple></div>
 </div>
@@ -63,7 +63,7 @@ small{color:var(--muted)}
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S={titles:[],chambers:[],cases:[],contact:{}},sha=null,pend={};
+let noDef=false,S={titles:[],chambers:[],cases:[],contact:{}},sha=null,pend={};
 const st=m=>$('#st').textContent=m;
 const sv=JSON.parse(localStorage.getItem('adm')||'{}');
 ['o','r','b','t'].forEach(k=>{if(sv[k])$('#'+k).value=sv[k]});
@@ -81,8 +81,9 @@ $('#load').onclick=async()=>{
     const res=await gh('data.json');
     if(res.status===404){sha=null}
     else{const j=await res.json();sha=j.sha;S=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
-    S.chambers??=[];S.cases??=[];S.contact??={};const df=await fetch('defaults.json?'+Date.now()).then(r=>r.json()).catch(()=>({}));S={...df,...S};S.titles??=[];S.degrees??=[];S.experience??=[];S.clinical??=[];S.social??={};S.position??={};S.about??={};
-    $('#app').hidden=false;$('#save').disabled=false;$('#cp').value=S.contact.phone||'';$('#ce').value=S.contact.email||'';render();st('Loaded. Edit, then save.');
+    S.chambers??=[];S.cases??=[];S.contact??={};const df=await fetch('defaults.json?'+Date.now()).then(r=>r.json()).catch(()=>({}));const nz=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.values(v).some(x=>x&&(typeof x!=='object'||nz(x))):!!v;
+    noDef=!df.about;S={...df,...S};['about','position','degrees','experience','clinical'].forEach(k=>{if(!nz(S[k])&&df[k]!==undefined)S[k]=df[k]});S.titles??=[];S.degrees??=[];S.experience??=[];S.clinical??=[];S.social??={};S.position??={};S.about??={};
+    $('#app').hidden=false;$('#save').disabled=false;$('#cp').value=S.contact.phone||'';$('#cw').value=S.contact.whatsapp||'';$('#ce').value=S.contact.email||'';render();st('Loaded. Edit, then save.');
   }catch(e){st('Could not load: '+e.message+'. Check the username, repository and token.')}
 };
 
@@ -141,6 +142,7 @@ $('#files').onchange=async e=>{
 };
 $('#save').onclick=async()=>{
   try{
+    if(noDef){st('defaults.json was not found in the repository. Upload defaults.json first, then reload this page.');return}
     $('#save').disabled=true;
     const used=new Set(S.cases.map(c=>c.img));
     for(const p of Object.keys(pend)){

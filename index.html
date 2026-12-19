@@ -59,6 +59,8 @@ footer{padding:24px 0;border-top:1px solid var(--line);color:var(--mut);font-siz
 .cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
 .cg{padding:20px;background:var(--bg2);border-radius:8px}.cg h3{margin:0 0 12px;font-size:17px;color:var(--gold)}
 .cg ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}.cg li{padding:4px 11px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+.cb{display:flex;flex-wrap:wrap;gap:12px}.cb a{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid var(--gold);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.cb svg{width:20px;height:20px;fill:var(--gold);flex:none}.cb a:hover{background:rgba(217,174,95,.12)}
 .soc{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.soc a{padding:7px 14px;border:1px solid var(--gold);border-radius:999px;font-size:14px}
 </style>
 </head>
@@ -86,6 +88,9 @@ footer{padding:24px 0;border-top:1px solid var(--line);color:var(--mut);font-siz
 <script>
 const X={en:{ab:'About',ex:'Experience',cl:'Clinical work',ch:'Chambers',cs:'Selected cases',ct:'Contact',name:'Dr. Rabiul Islam',alt:'ডা. রাবিউল ইসলাম · প্রভাষক, রাজশাহী মেডিকেল কলেজ',bm:'BMDC Reg. No. ',ft:'Dr. Rabiul Islam · BDS, DDS'},
 bn:{ab:'পরিচিতি',ex:'অভিজ্ঞতা',cl:'ক্লিনিক্যাল কাজ',ch:'চেম্বার',cs:'কাজের নমুনা',ct:'যোগাযোগ',name:'ডা. রাবিউল ইসলাম',alt:'Dr. Rabiul Islam · Lecturer, Rajshahi Medical College',bm:'বিএমডিসি রেজি. নং ',ft:'ডা. রাবিউল ইসলাম · বিডিএস, ডিডিএস'}};
+const IC={ph:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg>',
+wa:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l4.97-1.3A10 10 0 1 0 12 2z"/><path fill="#0b1b2e" transform="translate(5.2 5.2) scale(.58)" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg>',
+em:'<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.3 7v.1L12 13l7.7-5.9V7L12 12.2z"/></svg>'};
 const SL={facebook:'Facebook',fbpage:'Facebook Page',linkedin:'LinkedIn',youtube:'YouTube',instagram:'Instagram'};
 let D={titles:[],chambers:[],cases:[],contact:{},social:{},degrees:[],experience:[],clinical:[]},L='en',tm,ix=0;
 const $=i=>document.getElementById(i);
@@ -125,11 +130,14 @@ function render(){
     if(T(h.title)||T(h.desc)){const g=el('figcaption','','',f);if(T(h.title))el('b','',T(h.title),g);if(T(h.desc))el('span','',T(h.desc),g)}});
   $('csS').hidden=!(D.cases||[]).length;$('csH').textContent=x.cs;
   const t=$('ct');t.replaceChildren();
-  if(k.phone){const p=el('p','','',t);tel(k.phone,p)}
-  if(k.email){const p=el('p','','',t),a=el('a','',k.email,p);a.href='mailto:'+k.email}
+  const cb=el('div','cb','',t);
+  const btn=(href,ic,lb,v)=>{const a=el('a','','',cb);a.href=href;a.innerHTML=ic;a.appendChild(el('span','',lb+' · '+v));return a};
+  if(k.phone)btn('tel:'+k.phone.replace(/[^\d+]/g,''),IC.ph,L==='bn'?'ফোন':'Call',k.phone);
+  if(k.whatsapp){let n=k.whatsapp.replace(/\D/g,'');if(n[0]==='0')n='88'+n;const a=btn('https://wa.me/'+n,IC.wa,'WhatsApp',k.whatsapp);a.target='_blank';a.rel='noopener'}
+  if(k.email)btn('mailto:'+k.email,IC.em,L==='bn'?'ইমেইল':'Email',k.email);
   const sk=Object.keys(SL).filter(n=>so[n]);
   if(sk.length){const w=el('div','soc','',t);sk.forEach(n=>{const a=el('a','',SL[n],w);a.href=lnk(so[n]);a.target='_blank';a.rel='noopener me'})}
-  $('ctS').hidden=!(k.phone||k.email||sk.length);$('ctH').textContent=x.ct;
+  $('ctS').hidden=!(k.phone||k.whatsapp||k.email||sk.length);$('ctH').textContent=x.ct;
   $('en').setAttribute('aria-pressed',L==='en');$('bn').setAttribute('aria-pressed',L==='bn');
   const U='https://rabiul191.github.io/';
   $('ld').textContent=JSON.stringify({'@context':'https://schema.org','@type':'Dentist',name:'Dr. Rabiul Islam',alternateName:'ডা. রাবিউল ইসলাম',url:U,image:U+'profile.jpg',jobTitle:['Dental Surgeon','Lecturer'],worksFor:{'@type':'CollegeOrUniversity',name:'Rajshahi Medical College',alternateName:'রাজশাহী মেডিকেল কলেজ',address:{'@type':'PostalAddress',addressLocality:'Rajshahi',addressCountry:'BD'}},medicalSpecialty:'Dentistry',...(D.bmdc?{identifier:'BMDC Reg. No. '+D.bmdc}:{}),...(sk.length?{sameAs:sk.map(n=>lnk(so[n]))}:{})});
@@ -137,7 +145,8 @@ function render(){
 $('en').onclick=()=>{L='en';render()};$('bn').onclick=()=>{L='bn';render()};
 $('yr').textContent=new Date().getFullYear();
 const J=u=>fetch(u+'?'+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
-Promise.all([J('defaults.json'),J('data.json')]).then(([a,b])=>{D={...D,...a,...b};render()});
+const nz=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.values(v).some(x=>x&&(typeof x!=='object'||nz(x))):!!v;
+Promise.all([J('defaults.json'),J('data.json')]).then(([a,b])=>{['about','position','degrees','experience','clinical'].forEach(k=>{if(!nz(b[k]))delete b[k]});D={...D,...a,...b};render()});
 </script>
 </body>
 </html>
