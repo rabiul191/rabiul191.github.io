@@ -1,13 +1,14 @@
-Minimal bilingual personal website
+Personal website (GitHub Pages) - rabiul191.github.io
 
-Included files:
-- index.html
-- profile.jpg (edited portrait)
+Files to upload to the repository root:
+- index.html      the website (replace the old one)
+- admin.html      the admin page (open /admin.html, connect with your GitHub token)
+- defaults.json   starting content (About, Experience, Clinical work, degrees) - new file
+- robots.txt, sitemap.xml   for search engines
+- profile.jpg     your square portrait
 
-Publish on GitHub Pages:
-1. Open the rabiul191.github.io repository.
-2. Upload/replace index.html and profile.jpg in the repository root.
-3. Commit the changes to the publishing branch (usually main).
-4. Wait a minute or two, then open https://rabiul191.github.io/ and refresh.
+Do NOT upload data.json again. It holds what you saved from the admin page
+(chambers, photos, titles, contact). Uploading an old copy would erase them.
 
-No Supabase, database, or backend is required.
+Everything is edited from /admin.html and saved straight to GitHub.
+No Supabase, database or backend is needed.

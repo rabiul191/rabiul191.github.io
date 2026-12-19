@@ -46,6 +46,11 @@ small{color:var(--muted)}
 </div>
 
 <div id="app" hidden>
+<div class="card"><h2>About</h2><div id="about"></div></div>
+<div class="card"><h2>Hero details</h2><div id="hero"></div></div>
+<div class="card"><h2>Experience (shown in this order)</h2><div id="exp"></div><button class="s" data-a="addExp">+ Add experience</button></div>
+<div class="card"><h2>Clinical work</h2><div id="clin"></div><button class="s" data-a="addClin">+ Add group</button></div>
+<div class="card"><h2>Social links (empty ones are hidden)</h2><div id="soc"></div></div>
 <div class="card"><h2>Titles under your name</h2><div id="titles"></div><button class="s" data-a="addTitle">+ Add title</button></div>
 <div class="card"><h2>Chambers</h2><div id="chambers"></div><button class="s" data-a="addChamber">+ Add chamber</button></div>
 <div class="card"><h2>Contact (optional)</h2><div class="g"><div><label>Phone</label><input data-p="contact.phone" id="cp"></div><div><label>Email</label><input data-p="contact.email" id="ce"></div></div></div>
@@ -76,7 +81,7 @@ $('#load').onclick=async()=>{
     const res=await gh('data.json');
     if(res.status===404){sha=null}
     else{const j=await res.json();sha=j.sha;S=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
-    S.titles??=[];S.chambers??=[];S.cases??=[];S.contact??={};
+    S.chambers??=[];S.cases??=[];S.contact??={};const df=await fetch('defaults.json?'+Date.now()).then(r=>r.json()).catch(()=>({}));S={...df,...S};S.titles??=[];S.degrees??=[];S.experience??=[];S.clinical??=[];S.social??={};S.position??={};S.about??={};
     $('#app').hidden=false;$('#save').disabled=false;$('#cp').value=S.contact.phone||'';$('#ce').value=S.contact.email||'';render();st('Loaded. Edit, then save.');
   }catch(e){st('Could not load: '+e.message+'. Check the username, repository and token.')}
 };
@@ -86,10 +91,19 @@ function f(p,label,v,ml){
     const lb=`<label>${label} (${k==='en'?'English':'বাংলা'})</label>`;
     return `<div>${lb}`+(ml?`<textarea data-p="${p}.${k}">${esc(v?.[k])}</textarea>`:`<input data-p="${p}.${k}" value="${esc(v?.[k])}">`)+`</div>`}).join('')+`</div>`;
 }
-function render(){
-  $('#titles').innerHTML=S.titles.map((t,i)=>`<div class="item">${f(`titles.${i}`,'Title',t)}<div class="row" style="margin-top:8px"><button class="d" data-a="del" data-l="titles" data-i="${i}">Remove</button></div></div>`).join('')||'<small>No titles yet.</small>';
+function rl(l,i){return `<div class="row" style="margin-top:8px"><button class="s" data-a="up" data-l="${l}" data-i="${i}">↑ Move up</button><button class="d" data-a="del" data-l="${l}" data-i="${i}">Remove</button></div>`}
+function render2(){
+  $('#about').innerHTML=f('about','About',S.about,1);
+  $('#hero').innerHTML=f('position.role','Position',S.position.role)+f('position.place','Workplace',S.position.place)+'<label>BMDC registration number (empty = hidden)</label><input data-p="bmdc" value="'+esc(S.bmdc)+'"><label style="margin-top:14px">Degrees (shown in this order)</label>'+S.degrees.map((d,i)=>`<div class="item">${f('degrees.'+i,'Degree',d)}${rl('degrees',i)}</div>`).join('')+'<button class="s" data-a="addDeg">+ Add degree</button>';
+  $('#exp').innerHTML=S.experience.map((c,i)=>`<div class="item">${f(`experience.${i}.role`,'Role',c.role)}${f(`experience.${i}.place`,'Place',c.place)}${f(`experience.${i}.period`,'Period',c.period)}${rl('experience',i)}</div>`).join('')||'<small>None.</small>';
+  $('#clin').innerHTML=S.clinical.map((c,i)=>`<div class="item">${f(`clinical.${i}.group`,'Group name',c.group)}${f(`clinical.${i}.items`,'Items (one per line)',c.items,1)}${rl('clinical',i)}</div>`).join('')||'<small>None.</small>';
+  const sl={facebook:'Facebook profile link',fbpage:'Facebook page link',linkedin:'LinkedIn link',youtube:'YouTube link',instagram:'Instagram link'};
+  $('#soc').innerHTML='<div class="g">'+Object.keys(sl).map(k=>`<div><label>${sl[k]}</label><input data-p="social.${k}" value="${esc(S.social[k])}"></div>`).join('')+'</div>';
+}
+function render(){render2();
+  $('#titles').innerHTML=S.titles.map((t,i)=>`<div class="item">${f(`titles.${i}`,'Title',t)}${rl('titles',i)}</div>`).join('')||'<small>No titles yet.</small>';
   $('#chambers').innerHTML=S.chambers.map((c,i)=>`<div class="item">${f(`chambers.${i}.name`,'Chamber name',c.name)}${f(`chambers.${i}.address`,'Address',c.address,1)}${f(`chambers.${i}.time`,'Days &amp; time',c.time,1)}<label>Phone (optional)</label><input data-p="chambers.${i}.phone" value="${esc(c.phone)}"><div class="row" style="margin-top:8px"><button class="d" data-a="del" data-l="chambers" data-i="${i}">Remove</button></div></div>`).join('')||'<small>No chambers yet.</small>';
-  $('#cases').innerHTML=S.cases.map((c,i)=>`<div class="item"><img class="thumb" src="${pend[c.img]||esc(c.img)}">${f(`cases.${i}.title`,'Title',c.title)}${f(`cases.${i}.desc`,'Description',c.desc,1)}<div class="row" style="margin-top:8px"><button class="s" data-a="up" data-i="${i}">↑ Move up</button><button class="d" data-a="del" data-l="cases" data-i="${i}">Remove</button></div></div>`).join('')||'<small>No photos yet.</small>';
+  $('#cases').innerHTML=S.cases.map((c,i)=>`<div class="item"><img class="thumb" src="${pend[c.img]||esc(c.img)}">${f(`cases.${i}.title`,'Title',c.title)}${f(`cases.${i}.desc`,'Description',c.desc,1)}<div class="row" style="margin-top:8px"><button class="s" data-a="up" data-l="cases" data-i="${i}">↑ Move up</button><button class="d" data-a="del" data-l="cases" data-i="${i}">Remove</button></div></div>`).join('')||'<small>No photos yet.</small>';
 }
 document.addEventListener('input',e=>{
   const p=e.target.dataset.p;if(!p)return;
@@ -100,9 +114,12 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
   const a=e.target.dataset.a;if(!a)return;const i=+e.target.dataset.i;
   if(a==='addTitle')S.titles.push({en:'',bn:''});
+  if(a==='addDeg')S.degrees.push({en:'',bn:''});
+  if(a==='addExp')S.experience.push({role:{},place:{},period:{}});
+  if(a==='addClin')S.clinical.push({group:{},items:{}});
   if(a==='addChamber')S.chambers.push({name:{},address:{},time:{}});
   if(a==='del'){const l=e.target.dataset.l;if(l==='cases')delete pend[S.cases[i].img];S[l].splice(i,1)}
-  if(a==='up'&&i>0)[S.cases[i-1],S.cases[i]]=[S.cases[i],S.cases[i-1]];
+  if(a==='up'&&i>0){const l=S[e.target.dataset.l];[l[i-1],l[i]]=[l[i],l[i-1]]}
   render();
 });
 function shrink(file){
@@ -132,7 +149,7 @@ $('#save').onclick=async()=>{
       await gh(p,{method:'PUT',body:JSON.stringify({message:'Add photo',content:pend[p].split(',')[1],branch:$('#b').value})});
     }
     pend={};
-    S.titles=S.titles.filter(t=>t.en||t.bn);
+    S.titles=S.titles.filter(t=>t.en||t.bn);S.degrees=S.degrees.filter(t=>t.en||t.bn);
     st('Saving data…');
     const body={message:'Update site content',content:btoa(unescape(encodeURIComponent(JSON.stringify(S,null,2)))),branch:$('#b').value};
     if(sha)body.sha=sha;

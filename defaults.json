@@ -1,0 +1,172 @@
+{
+ "titles": [
+  {
+   "en": "Lecturer",
+   "bn": "প্রভাষক"
+  },
+  {
+   "en": "General Practitioner",
+   "bn": "জেনারেল প্র্যাকটিশনার"
+  },
+  {
+   "en": "Dental Surgeon",
+   "bn": "ডেন্টাল সার্জন"
+  }
+ ],
+ "position": {
+  "role": {
+   "en": "Lecturer",
+   "bn": "প্রভাষক"
+  },
+  "place": {
+   "en": "Dental Unit, Rajshahi Medical College",
+   "bn": "ডেন্টাল ইউনিট, রাজশাহী মেডিকেল কলেজ"
+  }
+ },
+ "degrees": [
+  {
+   "en": "BDS (Chattogram Medical College), 2016",
+   "bn": "বিডিএস (চট্টগ্রাম মেডিকেল কলেজ), ২০১৬"
+  },
+  {
+   "en": "DDS (Bangladesh Medical University), 2024",
+   "bn": "ডিডিএস (বাংলাদেশ মেডিকেল বিশ্ববিদ্যালয়), ২০২৪"
+  },
+  {
+   "en": "BCS (Health)",
+   "bn": "বিসিএস (স্বাস্থ্য)"
+  }
+ ],
+ "bmdc": "8273",
+ "about": {
+  "en": "Dr. Rabiul Islam is a dental surgeon and educator, serving as a Lecturer in the Dental Unit of Rajshahi Medical College. In chamber practice he provides general dental care, with a focus on restorative dentistry, endodontic treatment, crowns and bridges, extractions and aesthetic dentistry.",
+  "bn": "ডা. রাবিউল ইসলাম একজন ডেন্টাল সার্জন ও শিক্ষক, বর্তমানে রাজশাহী মেডিকেল কলেজের ডেন্টাল ইউনিটে প্রভাষক হিসেবে কর্মরত। চেম্বারে তিনি general dental care দিয়ে থাকেন, বিশেষ করে restorative dentistry, endodontic treatment, crown ও bridge, extraction এবং aesthetic dentistry।"
+ },
+ "experience": [
+  {
+   "role": {
+    "en": "Lecturer",
+    "bn": "প্রভাষক"
+   },
+   "place": {
+    "en": "Dental Unit, Rajshahi Medical College",
+    "bn": "ডেন্টাল ইউনিট, রাজশাহী মেডিকেল কলেজ"
+   },
+   "period": {
+    "en": "December 2024 – Present",
+    "bn": "ডিসেম্বর ২০২৪ – বর্তমান"
+   }
+  },
+  {
+   "role": {
+    "en": "Internship",
+    "bn": "ইন্টার্নশিপ"
+   },
+   "place": {
+    "en": "Chattogram Medical College",
+    "bn": "চট্টগ্রাম মেডিকেল কলেজ"
+   },
+   "period": {
+    "en": "Completed December 2017",
+    "bn": "শেষ করেছেন ডিসেম্বর ২০১৭"
+   }
+  },
+  {
+   "role": {
+    "en": "Dental Surgeon",
+    "bn": "ডেন্টাল সার্জন"
+   },
+   "place": {
+    "en": "Dhamoirhat Upazila Health Complex, Naogaon",
+    "bn": "ধামইরহাট উপজেলা স্বাস্থ্য কমপ্লেক্স, নওগাঁ"
+   },
+   "period": {
+    "en": "December 2019 – June 2022",
+    "bn": "ডিসেম্বর ২০১৯ – জুন ২০২২"
+   }
+  },
+  {
+   "role": {
+    "en": "DDS (deputation)",
+    "bn": "ডিডিএস (ডেপুটেশন)"
+   },
+   "place": {
+    "en": "Bangladesh Medical University",
+    "bn": "বাংলাদেশ মেডিকেল বিশ্ববিদ্যালয়"
+   },
+   "period": {
+    "en": "July 2022 – June 2024",
+    "bn": "জুলাই ২০২২ – জুন ২০২৪"
+   }
+  }
+ ],
+ "clinical": [
+  {
+   "group": {
+    "en": "Conservative dentistry & Endodontics",
+    "bn": "Conservative dentistry & Endodontics"
+   },
+   "items": {
+    "en": "Restorations (amalgam, composite, GIC)\nRoot canal treatment\nPulp therapy\nPost and core\nAesthetic dentistry",
+    "bn": "Restorations (amalgam, composite, GIC)\nRoot canal treatment\nPulp therapy\nPost and core\nAesthetic dentistry"
+   }
+  },
+  {
+   "group": {
+    "en": "Prosthodontics",
+    "bn": "Prosthodontics"
+   },
+   "items": {
+    "en": "Crown and bridge\nComplete and partial denture",
+    "bn": "Crown and bridge\nComplete and partial denture"
+   }
+  },
+  {
+   "group": {
+    "en": "Oral & maxillofacial surgery",
+    "bn": "Oral & maxillofacial surgery"
+   },
+   "items": {
+    "en": "Extraction\nSurgical extraction\nMinor surgical procedures\nAbscess drainage\nOperculectomy",
+    "bn": "Extraction\nSurgical extraction\nMinor surgical procedures\nAbscess drainage\nOperculectomy"
+   }
+  },
+  {
+   "group": {
+    "en": "Periodontics & preventive dentistry",
+    "bn": "Periodontics & preventive dentistry"
+   },
+   "items": {
+    "en": "Scaling and polishing\nGingivectomy\nFluoride application\nPit and fissure sealant",
+    "bn": "Scaling and polishing\nGingivectomy\nFluoride application\nPit and fissure sealant"
+   }
+  },
+  {
+   "group": {
+    "en": "Pediatric dentistry",
+    "bn": "Pediatric dentistry"
+   },
+   "items": {
+    "en": "Pulpotomy\nPulpectomy\nExtraction",
+    "bn": "Pulpotomy\nPulpectomy\nExtraction"
+   }
+  },
+  {
+   "group": {
+    "en": "Oral medicine & diagnosis",
+    "bn": "Oral medicine & diagnosis"
+   },
+   "items": {
+    "en": "Oral soft tissue disease\nDiagnosis\nRadiographic interpretation",
+    "bn": "Oral soft tissue disease\nDiagnosis\nRadiographic interpretation"
+   }
+  }
+ ],
+ "social": {
+  "facebook": "",
+  "fbpage": "",
+  "linkedin": "",
+  "youtube": "",
+  "instagram": ""
+ }
+}
